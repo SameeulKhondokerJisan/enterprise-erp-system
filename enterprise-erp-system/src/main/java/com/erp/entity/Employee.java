@@ -1,6 +1,12 @@
 package com.erp.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+
+import java.math.BigDecimal;
 
 @Entity
 public class Employee {
@@ -9,10 +15,18 @@ public class Employee {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank
     private String name;
+
+    @Email
     private String email;
+
     private String position;
-    private double salary;
+
+    @NotNull
+    @PositiveOrZero
+    @Column(precision = 19, scale = 2)
+    private BigDecimal salary;
 
     public Employee() {}
 
@@ -27,6 +41,6 @@ public class Employee {
     public String getPosition() { return position; }
     public void setPosition(String position) { this.position = position; }
 
-    public double getSalary() { return salary; }
-    public void setSalary(double salary) { this.salary = salary; }
+    public BigDecimal getSalary() { return salary; }
+    public void setSalary(BigDecimal salary) { this.salary = salary; }
 }

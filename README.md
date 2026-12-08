@@ -1,143 +1,84 @@
-# Enterprise ERP Management System
+# Enterprise ERP REST API
 
-A backend **Enterprise Resource Planning (ERP)** system built using **Spring Boot, Java, MySQL, and Spring Data JPA**.
-The system manages core organizational operations such as employees, departments, projects, payroll, and attendance through RESTful APIs.
+[![CI](https://github.com/SameeulKhondokerJisan/enterprise-erp-system/actions/workflows/ci.yml/badge.svg)](https://github.com/SameeulKhondokerJisan/enterprise-erp-system/actions/workflows/ci.yml)
 
----
+A Spring Boot REST API for five ERP records: employees, departments, attendance, payroll and projects. Each module has create and list endpoints with input validation; payroll totals are computed by the server.
 
-## 🚀 Features
+## Features
 
-* Employee management through REST endpoints (`POST` and `GET /erp/employees`)
-* Service-layer methods to add and list departments, projects, payroll records and attendance (not yet exposed as endpoints)
-* JPA entities and MySQL tables for all five modules
-* Layered architecture: controller, service, repository, entity
+- Create and list endpoints for employees, departments, attendance, payroll and projects
+- Payroll total computed as basic salary plus bonus (a total sent by the client is ignored)
+- Validation with field errors: required names, e-mail format, salaries of 0 or more, ISO dates. Errors use the RFC 9457 problem format.
+- Money stored as `BigDecimal`, dates as `LocalDate`
+- OpenAPI description and Swagger UI
+- API tests with MockMvc against an in-memory H2 database, run by GitHub Actions on every push and pull request
 
----
+## Tech stack
 
-## 🛠 Tech Stack
+Java 17, Spring Boot 4.2 (Web MVC, Data JPA, Validation), MySQL, Lombok, springdoc-openapi, Maven; H2 and JUnit 5 for tests.
 
-* **Java**
-* **Spring Boot**
-* **Spring Data JPA**
-* **MySQL**
-* **Maven**
-* **REST API**
-* **Postman (API Testing)**
+## API
 
----
+| Method | Path | Example body |
+|---|---|---|
+| POST, GET | `/erp/employees` | `{"name": "Nadia Rahman", "email": "nadia@example.com", "position": "Analyst", "salary": 50000}` |
+| POST, GET | `/erp/departments` | `{"name": "Finance", "location": "Dhaka"}` |
+| POST, GET | `/erp/attendance` | `{"employeeName": "Nadia Rahman", "date": "2026-12-01", "status": "PRESENT"}` |
+| POST, GET | `/erp/payroll` | `{"employeeName": "Nadia Rahman", "basicSalary": 50000, "bonus": 5000}` |
+| POST, GET | `/erp/projects` | `{"projectName": "Payroll audit", "manager": "Nadia Rahman", "deadline": "2027-03-31"}` |
 
-## 📂 Project Structure
+`POST` returns 201 with the stored record; `GET` lists all records of that module.
 
-```
-src/main/java/com/erp
-│
-├── controller        # REST API Controllers
-├── service           # Business Logic Layer
-├── repository        # Data Access Layer
-├── entity            # JPA Entity Classes
-│
-└── EnterpriseErpSystemApplication.java
-```
+## Run it
 
----
+1. Start MySQL and create the database:
 
-## ⚙️ Installation & Setup
+   ```sql
+   CREATE DATABASE erp_system;
+   ```
 
-### 1️⃣ Clone the repository
+2. Set the database credentials, which `application.properties` reads from the environment:
 
-```
-git clone https://github.com/SameeulKhondokerJisan/enterprise-erp-system.git
-cd enterprise-erp-system/enterprise-erp-system
-```
+   ```bash
+   export DB_USERNAME=root
+   export DB_PASSWORD=your_mysql_password
+   ```
 
----
+3. Start the API (the Maven wrapper downloads Maven if needed):
 
-### 2️⃣ Configure Database
+   ```bash
+   cd enterprise-erp-system
+   ./mvnw spring-boot:run
+   ```
 
-Create a MySQL database:
+The API runs at `http://localhost:8081`. Swagger UI is at `http://localhost:8081/swagger-ui.html`.
 
-```
-CREATE DATABASE erp_system;
-```
+## Tests
 
-Set your MySQL credentials as environment variables. `application.properties` reads them, so no password is stored in the code:
-
-```
-export DB_USERNAME=root
-export DB_PASSWORD=your_mysql_password
+```bash
+cd enterprise-erp-system
+./mvnw verify
 ```
 
----
+The tests use an in-memory H2 database, so they need no MySQL server.
 
-### 3️⃣ Run the Application
+## Project structure
 
-Run the Spring Boot application (needs Maven installed):
-
-```
-mvn spring-boot:run
-```
-
-Server will start at:
-
-```
-http://localhost:8081
+```text
+enterprise-erp-system/src/main/java/com/erp/
+  controller/   EmployeeController and ErpController (REST endpoints)
+  service/      ERPService (payroll total, saving and listing)
+  repository/   Spring Data JPA repositories
+  entity/       Employee, Department, Attendance, Payroll, Project
+  config/       GlobalExceptionHandler (problem responses)
 ```
 
----
+## Limitations
 
-## 📡 Example API
+- No authentication, update or delete endpoints.
+- Records refer to employees by name rather than by id.
+- Hibernate creates the schema (`ddl-auto=update`); there are no database migrations.
 
-### Create Employee
+## License
 
-```
-POST /erp/employees
-```
-
-Request Body:
-
-```
-{
-  "name": "Jisan",
-  "email": "jisan@gmail.com",
-  "position": "Software Engineer",
-  "salary": 50000
-}
-```
-
----
-
-### Get All Employees
-
-```
-GET /erp/employees
-```
-
----
-
-## 🧪 API Testing
-
-Use **Postman** to test the APIs.
-
-Base URL:
-
-```
-http://localhost:8081/erp/
-```
-
----
-
-## 📊 Database Tables
-
-* employee
-* department
-* project
-* attendance
-* payroll
-
----
-
-## 👨‍💻 Author
-
-**Sameeul Khondoker Jisan**
-
-Data Science Student | Software Developer
+MIT. See [LICENSE](LICENSE).

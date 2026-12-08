@@ -4,6 +4,8 @@ import com.erp.entity.*;
 import com.erp.repository.*;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 import java.util.List;
 
 @Service
@@ -52,7 +54,11 @@ public class ERPService {
         return attendanceRepository.findAll();
     }
 
+    /** Stores a payroll record with the total computed as basic salary plus bonus. */
     public Payroll addPayroll(Payroll p){
+        BigDecimal bonus = p.getBonus() == null ? BigDecimal.ZERO : p.getBonus();
+        p.setBonus(bonus);
+        p.setTotalSalary(p.getBasicSalary().add(bonus));
         return payrollRepository.save(p);
     }
 
