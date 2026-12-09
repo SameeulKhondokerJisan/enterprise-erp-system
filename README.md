@@ -8,7 +8,7 @@ A Spring Boot REST API for five ERP records: employees, departments, attendance,
 
 - Create and list endpoints for employees, departments, attendance, payroll and projects
 - Payroll total computed as basic salary plus bonus (a total sent by the client is ignored)
-- Validation with field errors: required names, e-mail format, salaries of 0 or more, ISO dates. Errors use the RFC 9457 problem format.
+- Validation with field errors: required names with length limits, e-mail format, salaries of 0 or more with at most two decimal places, ISO dates. An `id` sent in a create request is ignored, so it cannot overwrite an existing record. Errors use the RFC 9457 problem format.
 - Money stored as `BigDecimal`, dates as `LocalDate`
 - OpenAPI description and Swagger UI
 - API tests with MockMvc against an in-memory H2 database, run by GitHub Actions on every push and pull request

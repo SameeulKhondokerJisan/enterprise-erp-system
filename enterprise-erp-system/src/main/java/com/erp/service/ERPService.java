@@ -30,7 +30,10 @@ public class ERPService {
         this.projectRepository = projectRepository;
     }
 
+    // Create methods clear any id sent by the client: save() would otherwise overwrite that record.
+
     public Department addDepartment(Department d){
+        d.setId(null);
         return departmentRepository.save(d);
     }
 
@@ -39,6 +42,7 @@ public class ERPService {
     }
 
     public Employee addEmployee(Employee e){
+        e.setId(null);
         return employeeRepository.save(e);
     }
 
@@ -47,6 +51,7 @@ public class ERPService {
     }
 
     public Attendance addAttendance(Attendance a){
+        a.setId(null);
         return attendanceRepository.save(a);
     }
 
@@ -56,6 +61,7 @@ public class ERPService {
 
     /** Stores a payroll record with the total computed as basic salary plus bonus. */
     public Payroll addPayroll(Payroll p){
+        p.setId(null);
         BigDecimal bonus = p.getBonus() == null ? BigDecimal.ZERO : p.getBonus();
         p.setBonus(bonus);
         p.setTotalSalary(p.getBasicSalary().add(bonus));
@@ -67,6 +73,7 @@ public class ERPService {
     }
 
     public Project addProject(Project p){
+        p.setId(null);
         return projectRepository.save(p);
     }
 

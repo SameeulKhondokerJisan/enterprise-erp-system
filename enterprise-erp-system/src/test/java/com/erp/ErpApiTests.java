@@ -91,4 +91,32 @@ class ErpApiTests {
                 {"employeeName": "Nadia Rahman", "date": "01/12/2026", "status": "PRESENT"}
                 """).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void payrollAmountsWithMoreThanTwoDecimalsAreRejected() throws Exception {
+        // 10.004 + 10.004 would be computed as 20.008 but stored as 10.00 + 10.00 = 20.01.
+        postJson("/erp/payroll", """
+                {"employeeName": "Imran Hossain", "basicSalary": 10.004, "bonus": 10.004}
+                """)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.basicSalary").exists())
+                .andExpect(jsonPath("$.errors.bonus").exists());
+    }
+
+    @Test
+    void createRequestsCannotOverwriteExistingRecords() throws Exception {
+        String body = postJson("/erp/departments", """
+                {"name": "Operations", "location": "Chattogram"}
+                """).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        Number id = com.jayway.jsonpath.JsonPath.read(body, "$.id");
+        postJson("/erp/departments", """
+                {"id": %d, "name": "Renamed", "location": "Nowhere"}
+                """.formatted(id.longValue()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(org.hamcrest.Matchers.not(id.intValue())));
+        mvc.perform(get("/erp/departments"))
+                .andExpect(jsonPath("$[*].name", hasItem("Operations")))
+                .andExpect(jsonPath("$[*].name", hasItem("Renamed")));
+    }
 }
+
