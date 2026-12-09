@@ -1,7 +1,9 @@
 package com.erp.controller;
 
 import com.erp.entity.Employee;
-import com.erp.repository.EmployeeRepository;
+import com.erp.service.ERPService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,19 +12,20 @@ import java.util.List;
 @RequestMapping("/erp")
 public class EmployeeController {
 
-    private final EmployeeRepository employeeRepository;
+    private final ERPService service;
 
-    public EmployeeController(EmployeeRepository employeeRepository) {
-        this.employeeRepository = employeeRepository;
+    public EmployeeController(ERPService service) {
+        this.service = service;
     }
 
     @PostMapping("/employees")
-    public Employee createEmployee(@RequestBody Employee employee) {
-        return employeeRepository.save(employee);
+    @ResponseStatus(HttpStatus.CREATED)
+    public Employee createEmployee(@Valid @RequestBody Employee employee) {
+        return service.addEmployee(employee);
     }
 
     @GetMapping("/employees")
     public List<Employee> getAllEmployees() {
-        return employeeRepository.findAll();
+        return service.getEmployees();
     }
 }
